@@ -44,6 +44,22 @@ function writeInformation(message, ...optionalParams) {
 }
 
 /**
+ * Informational message that is written to stderr, so it never ends up in the
+ * (possibly redirected or parsed) stdout of the wrapped command.
+ *
+ * @param {string} message
+ * @param {...any} optionalParams
+ * @returns {void}
+ */
+function writeNotice(message, ...optionalParams) {
+  writeToLogFile("info", message, ...optionalParams);
+
+  if (isSilentMode()) return;
+
+  writeOrBuffer(() => console.error(message, ...optionalParams));
+}
+
+/**
  * @param {string} message
  * @param {...any} optionalParams
  * @returns {void}
@@ -135,6 +151,7 @@ function writeBufferedLogsAndStopBuffering() {
 export const ui = {
   writeVerbose,
   writeInformation,
+  writeNotice,
   writeWarning,
   writeWarningToConsole,
   writeError,
